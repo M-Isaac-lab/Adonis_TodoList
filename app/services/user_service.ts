@@ -30,16 +30,18 @@ export class UserService {
     password: string
     fullName: string
   }) {
-    const user = await this.FindByEmail(email)
-    if (user) throw new Error('User Already Exist')
-    await User.create({
-      email: email,
-      password: password,
-      fullName: fullName,
-    })
-    return await this.login({ email: email, password: password })
+    try {
+      await User.create({
+        email: email,
+        password: password,
+        fullName: fullName,
+      })
+      return await this.login({ email: email, password: password })
+    } catch (error) {
+      throw new Error(error)
+    }
   }
-  private async FindByEmail(email: string) {
+  public async FindByEmail(email: string) {
     return await User.query().where('email', email).first()
   }
 
